@@ -1,71 +1,191 @@
 import socket
 import threading
 
-HOST = "127.0.0.1"  # Endereço local
-PORT = 5555         # Porta do servidor
+HOST = "0.0.0.0"
+PORT = 5555
 
 clientes = []
 nomes = []
 
-# Envia uma mensagem para todos os clientes
+
+# Envia mensagem para todos os clientes
 def broadcast(mensagem):
     for cliente in clientes:
         try:
-            cliente.send(mensagem)
+            cliente.send(mensagem.encode("utf-8"))
         except:
-            cliente.close()
-            if cliente in clientes:
-                indice = clientes.index(cliente)
-                clientes.remove(cliente)
-                nomes.pop(indice)
+            remover_cliente(cliente)
+
+
+# Remove um cliente
+def remover_cliente(cliente):
+    if cliente in clientes:
+        indice = clientes.index(cliente)
+
+        nome = nomes[indice]
+
+        clientes.remove(cliente)
+        nomes.remove(nome)
+
+        cliente.close()
+
+        print(f"{nome} desconectou.")
+
+        broadcast(f"{nome} saiu do chat.")
+
+
+# Mostra os usuários online
+def mostrar_usuarios(cliente):
+    lista = "\n--- USUÁRIOS ONLINE ---\n"
+
+    for nome in nomes:
+        lista += f"- {nome}\n"
+
+    cliente.send(lista.encode("utf-8"))
+
+
+# Envia mensagem privada
+def mensagem_privada(remetente, mensagem):
+    partes = mensagem.split(" ", 2)
+
+    if len(partes) < 3:
+        remetente.send(
+            "Use: /privado nome mensagem".encode("utf-8")
+        )
+        return
+
+    nome_destino = partes[1]
+    texto = partes[2]
+
+    if nome_destino in nomes:
+        indice_remetente = clientes.index(remetente)
+        nome_remetente = nomes[indice_remetente]
+
+        indice_destino = nomes.index(nome_destino)
+        destino = clientes[indice_destino]
+
+        destino.send(
+            f"[PRIVADO] {nome_remetente}: {texto}".encode("utf-8")
+        )
+
+        remetente.send(
+            f"[PRIVADO para {nome_destino}]: {texto}".encode("utf-8")
+        )
+
+    else:
+        remetente.send(
+            f"Usuário '{nome_destino}' não encontrado.".encode("utf-8")
+        )
+
 
 # Trata cada cliente conectado
 def tratar_cliente(cliente):
+
     while True:
+
         try:
-            mensagem = cliente.recv(1024)
-            broadcast(mensagem)
+            mensagem = cliente.recv(1024).decode("utf-8")
+
+            if not mensagem:
+                remover_cliente(cliente)
+                break
+
+            # Lista de usuários
+            if mensagem == "/usuarios":
+                mostrar_usuarios(cliente)
+
+            # Mensagem privada
+            elif mensagem.startswith("/privado "):
+                mensagem_privada(cliente, mensagem)
+
+            # Ajuda
+            elif mensagem == "/ajuda":
+
+                ajuda = """
+--- COMANDOS ---
+
+/usuarios
+Mostra usuários conectados.
+
+/privado nome mensagem
+Envia uma mensagem privada.
+
+/ajuda
+Mostra os comandos.
+
+/sair
+Sai do chat.
+"""
+
+                cliente.send(ajuda.encode("utf-8"))
+
+            # Sair
+            elif mensagem == "/sair":
+                remover_cliente(cliente)
+                break
+
+            # Mensagem normal
+            else:
+
+                indice = clientes.index(cliente)
+                nome = nomes[indice]
+
+                broadcast(f"{nome}: {mensagem}")
 
         except:
-            indice = clientes.index(cliente)
-
-            clientes.remove(cliente)
-            cliente.close()
-
-            nome = nomes.pop(indice)
-
-            broadcast(f"{nome} saiu do chat.".encode("utf-8"))
-
-            print(f"{nome} desconectou.")
-
+            remover_cliente(cliente)
             break
+
 
 # Aceita novas conexões
 def receber():
+
     while True:
 
         cliente, endereco = servidor.accept()
 
-        print(f"Nova conexão: {str(endereco)}")
+        print(f"Nova conexão: {endereco}")
 
         cliente.send("NOME".encode("utf-8"))
 
         nome = cliente.recv(1024).decode("utf-8")
+
+        # Evita nomes repetidos
+        if nome in nomes:
+
+            cliente.send(
+                "ERRO: Esse nome já está sendo utilizado.".encode("utf-8")
+            )
+
+            cliente.close()
+
+            continue
 
         nomes.append(nome)
         clientes.append(cliente)
 
         print(f"{nome} entrou no chat.")
 
-        broadcast(f"{nome} entrou no chat.".encode("utf-8"))
+        broadcast(f"{nome} entrou no chat.")
 
-        cliente.send("Conectado ao servidor!\n".encode("utf-8"))
+        cliente.send(
+            "Conectado ao servidor! Digite /ajuda para ver os comandos."
+            .encode("utf-8")
+        )
 
-        thread = threading.Thread(target=tratar_cliente, args=(cliente,))
+        thread = threading.Thread(
+            target=tratar_cliente,
+            args=(cliente,)
+        )
+
         thread.start()
 
-# Configuração do servidor
-servidor = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+# Criação do socket TCP
+servidor = socket.socket(
+    socket.AF_INET,
+    socket.SOCK_STREAM
+)
 
 servidor.bind((HOST, PORT))
 
@@ -73,7 +193,6 @@ servidor.listen()
 
 print("===================================")
 print("Servidor iniciado com sucesso!")
-print(f"IP: {HOST}")
 print(f"Porta: {PORT}")
 print("Aguardando conexões...")
 print("===================================")

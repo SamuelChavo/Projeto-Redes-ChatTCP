@@ -1,23 +1,49 @@
 import socket
 import threading
 
-HOST = "127.0.0.1"   # Mesmo IP do servidor
-PORT = 5555          # Mesma porta do servidor
+# IP do computador que está rodando o servidor
+HOST = "192.168.0.4"
+PORT = 5555
+
+# Cria o socket TCP
+cliente = socket.socket(
+    socket.AF_INET,
+    socket.SOCK_STREAM
+)
 
 # Conecta ao servidor
-cliente = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 cliente.connect((HOST, PORT))
 
-# Recebe mensagens do servidor
+
+# ==================================================
+# IDENTIFICAÇÃO DO USUÁRIO
+# ==================================================
+
+# Primeiro esperamos o servidor pedir o nome.
+# Isso acontece ANTES das threads começarem.
+mensagem = cliente.recv(1024).decode("utf-8")
+
+if mensagem == "NOME":
+    nome = input("Digite seu nome: ")
+    cliente.send(nome.encode("utf-8"))
+
+
+# ==================================================
+# RECEBER MENSAGENS
+# ==================================================
+
 def receber():
+
     while True:
+
         try:
             mensagem = cliente.recv(1024).decode("utf-8")
 
-            if mensagem == "NOME":
-                global nome
-                nome = input("Digite seu nome: ")
-                cliente.send(nome.encode("utf-8"))
+            if mensagem.startswith("ERRO:"):
+                print(mensagem)
+                cliente.close()
+                break
+
             else:
                 print(mensagem)
 
@@ -26,17 +52,42 @@ def receber():
             cliente.close()
             break
 
-# Envia mensagens para o servidor
+
+# ==================================================
+# ENVIAR MENSAGENS
+# ==================================================
+
 def escrever():
+
     while True:
-        mensagem = input("")
-        mensagem = f"{nome}: {mensagem}"
-        cliente.send(mensagem.encode("utf-8"))
 
-# Thread para receber mensagens
-thread_receber = threading.Thread(target=receber)
+        try:
+
+            mensagem = input("")
+
+            cliente.send(
+                mensagem.encode("utf-8")
+            )
+
+            if mensagem == "/sair":
+                cliente.close()
+                break
+
+        except:
+            break
+
+
+# ==================================================
+# THREADS
+# ==================================================
+
+thread_receber = threading.Thread(
+    target=receber
+)
+
+thread_escrever = threading.Thread(
+    target=escrever
+)
+
 thread_receber.start()
-
-# Thread para enviar mensagens
-thread_escrever = threading.Thread(target=escrever)
 thread_escrever.start()

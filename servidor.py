@@ -1,5 +1,6 @@
 import socket
 import threading
+from datetime import datetime
 
 HOST = "0.0.0.0"
 PORT = 5555
@@ -7,6 +8,8 @@ PORT = 5555
 clientes = []
 nomes = []
 
+def horario():
+    return datetime.now().strftime("%H:%M")
 
 # Envia mensagem para todos os clientes
 def broadcast(mensagem):
@@ -31,7 +34,7 @@ def remover_cliente(cliente):
 
         print(f"{nome} desconectou.")
 
-        broadcast(f"{nome} saiu do chat.")
+        broadcast(f"[{horario()}] {nome} saiu do chat.")
 
 
 # Mostra os usuários online
@@ -65,11 +68,11 @@ def mensagem_privada(remetente, mensagem):
         destino = clientes[indice_destino]
 
         destino.send(
-            f"[PRIVADO] {nome_remetente}: {texto}".encode("utf-8")
+            f"[{horario()}] [PRIVADO] {nome_remetente}: {texto}".encode("utf-8")
         )
 
         remetente.send(
-            f"[PRIVADO para {nome_destino}]: {texto}".encode("utf-8")
+            f"[{horario()}] [PRIVADO para {nome_destino}]: {texto}".encode("utf-8")
         )
 
     else:
@@ -166,10 +169,10 @@ def receber():
 
         print(f"{nome} entrou no chat.")
 
-        broadcast(f"{nome} entrou no chat.")
+        broadcast(f"[{horario()}] {nome} entrou no chat.")
 
         cliente.send(
-            "Conectado ao servidor! Digite /ajuda para ver os comandos."
+            "\nConectado ao servidor! Digite /ajuda para ver os comandos.\n"
             .encode("utf-8")
         )
 

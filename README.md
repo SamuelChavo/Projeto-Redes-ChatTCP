@@ -56,3 +56,25 @@ Conceitos utilizados
 - ✅ Tratamento de desconexões.
 - ✅ Correção da identificação do usuário antes do início das threads.
 - ✅ Melhor gerenciamento das mensagens pelo servidor.
+
+## Versão 3 — Melhorias implementadas
+
+### Comunicação
+- ✅ Comunicação entre computadores diferentes pela Internet (VPS).
+- ✅ Servidor hospedado em nuvem, permitindo conexões de redes distintas.
+
+### Mensagens
+- ✅ Exibição do horário em todas as mensagens.
+- ✅ Histórico automático das mensagens em arquivo (`historico_chat.txt`).
+
+### Usuários
+- ✅ Exibição automática da quantidade de usuários online.
+- ✅ Melhor gerenciamento das conexões e desconexões dos usuários.
+
+### Monitoramento
+- ✅ Registro (logs) das principais ações no servidor.
+- ✅ Monitoramento de conexões, desconexões e envio de mensagens.
+
+### Estrutura
+- ✅ Organização do código para facilitar futuras expansões.
+- ⏳ Interface gráfica (planejada para uma versão futura).

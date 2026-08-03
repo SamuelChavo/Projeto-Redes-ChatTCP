@@ -1,0 +1,33 @@
+[23:48] Samuel entrou no chat.
+Samuel: fala ae
+Samuel: opa 
+Samuel: tudo certo?
+[23:49] Hugo entrou no chat.
+Hugo: fala mano
+Hugo: de boa?
+[23:54] Samuel entrou no chat.
+Usuários online: 1
+[23:54] Hugo entrou no chat.
+Usuários online: 2
+Hugo: opa
+Hugo: opa
+[23:55] Hugo saiu do chat.
+Usuários online: 1
+[23:55] Samuel saiu do chat.
+Usuários online: 0
+[23:55] dog entrou no chat.
+Usuários online: 1
+dog: fala
+[00:00] Samuel entrou no chat.
+Usuários online: 1
+Samuel: fala
+Samuel: opa
+[00:01] hugo entrou no chat.
+Usuários online: 2
+hugo: fala 
+hugo: a
+hugo: a
+[01:36] hugo saiu do chat.
+Usuários online: 1
+[01:36] Samuel saiu do chat.
+Usuários online: 0

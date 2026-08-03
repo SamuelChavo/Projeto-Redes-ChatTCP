@@ -5,14 +5,25 @@ from datetime import datetime
 HOST = "0.0.0.0"
 PORT = 5555
 
+HISTORICO = "historico_chat.txt"
+
 clientes = []
 nomes = []
 
 def horario():
     return datetime.now().strftime("%H:%M")
 
+
+# Salva uma linha no arquivo de histórico
+def salvar_historico(texto):
+    with open(HISTORICO, "a", encoding="utf-8") as arquivo:
+        arquivo.write(texto + "\n")
+
+
 # Envia mensagem para todos os clientes
 def broadcast(mensagem):
+    salvar_historico(mensagem)
+
     for cliente in clientes:
         try:
             cliente.send(mensagem.encode("utf-8"))
@@ -32,9 +43,10 @@ def remover_cliente(cliente):
 
         cliente.close()
 
-        print(f"{nome} desconectou.")
+        print(f"[LOG] {nome} desconectou.")
 
         broadcast(f"[{horario()}] {nome} saiu do chat.")
+        broadcast(f"Usuários online: {len(nomes)}")
 
 
 # Mostra os usuários online
@@ -74,6 +86,12 @@ def mensagem_privada(remetente, mensagem):
         remetente.send(
             f"[{horario()}] [PRIVADO para {nome_destino}]: {texto}".encode("utf-8")
         )
+
+        salvar_historico(
+            f"[{horario()}] [PRIVADO] {nome_remetente} -> {nome_destino}: {texto}"
+        )
+
+        print(f"[LOG] Mensagem privada: {nome_remetente} -> {nome_destino}: {texto}")
 
     else:
         remetente.send(
@@ -133,6 +151,8 @@ Sai do chat.
                 indice = clientes.index(cliente)
                 nome = nomes[indice]
 
+                print(f"[LOG] Mensagem de {nome}: {mensagem}")
+
                 broadcast(f"{nome}: {mensagem}")
 
         except:
@@ -147,7 +167,7 @@ def receber():
 
         cliente, endereco = servidor.accept()
 
-        print(f"Nova conexão: {endereco}")
+        print(f"[LOG] Nova conexão: {endereco}")
 
         cliente.send("NOME".encode("utf-8"))
 
@@ -167,9 +187,10 @@ def receber():
         nomes.append(nome)
         clientes.append(cliente)
 
-        print(f"{nome} entrou no chat.")
+        print(f"[LOG] {nome} conectado.")
 
         broadcast(f"[{horario()}] {nome} entrou no chat.")
+        broadcast(f"Usuários online: {len(nomes)}")
 
         cliente.send(
             "\nConectado ao servidor! Digite /ajuda para ver os comandos.\n"
@@ -193,6 +214,9 @@ servidor = socket.socket(
 servidor.bind((HOST, PORT))
 
 servidor.listen()
+
+# Garante que o arquivo de histórico já exista ao iniciar o servidor
+open(HISTORICO, "a", encoding="utf-8").close()
 
 print("===================================")
 print("Servidor iniciado com sucesso!")

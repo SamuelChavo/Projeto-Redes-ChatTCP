@@ -2,7 +2,7 @@ import socket
 import threading
 
 # IP do computador que está rodando o servidor
-HOST = "192.168.0.4"
+HOST = "163.176.130.15"
 PORT = 5555
 
 # Cria o socket TCP
